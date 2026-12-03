@@ -1,0 +1,158 @@
+{
+ "ckpt": {
+  "class_type": "CheckpointLoaderSimple",
+  "inputs": {
+   "ckpt_name": "ltxv-2b-0.9.8-distilled-fp8.safetensors"
+  }
+ },
+ "clip": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "t5xxl_fp8_e4m3fn_scaled.safetensors",
+   "type": "ltxv"
+  }
+ },
+ "image": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "frame.png"
+  }
+ },
+ "prep": {
+  "class_type": "LTXVPreprocess",
+  "inputs": {
+   "image": [
+    "image",
+    0
+   ],
+   "img_compression": 30
+  }
+ },
+ "positive": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "clip": [
+    "clip",
+    0
+   ],
+   "text": ""
+  }
+ },
+ "negative": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "clip": [
+    "clip",
+    0
+   ],
+   "text": "low quality, worst quality, deformed, distorted, motion smear, motion artifacts"
+  }
+ },
+ "latent": {
+  "class_type": "LTXVImgToVideo",
+  "inputs": {
+   "positive": [
+    "positive",
+    0
+   ],
+   "negative": [
+    "negative",
+    0
+   ],
+   "vae": [
+    "ckpt",
+    2
+   ],
+   "image": [
+    "prep",
+    0
+   ],
+   "width": 768,
+   "height": 448,
+   "length": 97,
+   "batch_size": 1,
+   "strength": 1.0
+  }
+ },
+ "rate": {
+  "class_type": "LTXVConditioning",
+  "inputs": {
+   "positive": [
+    "latent",
+    0
+   ],
+   "negative": [
+    "latent",
+    1
+   ],
+   "frame_rate": 24.0
+  }
+ },
+ "sampler": {
+  "class_type": "KSamplerSelect",
+  "inputs": {
+   "sampler_name": "euler_ancestral"
+  }
+ },
+ "sigmas": {
+  "class_type": "ManualSigmas",
+  "inputs": {
+   "sigmas": "1.0, 0.9937, 0.9875, 0.9812, 0.975, 0.9094, 0.725, 0.4219, 0.0"
+  }
+ },
+ "sample": {
+  "class_type": "SamplerCustom",
+  "inputs": {
+   "model": [
+    "ckpt",
+    0
+   ],
+   "add_noise": true,
+   "noise_seed": 1,
+   "cfg": 1.0,
+   "positive": [
+    "rate",
+    0
+   ],
+   "negative": [
+    "rate",
+    1
+   ],
+   "sampler": [
+    "sampler",
+    0
+   ],
+   "sigmas": [
+    "sigmas",
+    0
+   ],
+   "latent_image": [
+    "latent",
+    2
+   ]
+  }
+ },
+ "decode": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "sample",
+    0
+   ],
+   "vae": [
+    "ckpt",
+    2
+   ]
+  }
+ },
+ "save": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "decode",
+    0
+   ],
+   "filename_prefix": "shot"
+  }
+ }
+}

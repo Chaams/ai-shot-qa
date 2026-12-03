@@ -1,0 +1,21 @@
+name: ci
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg
+      - run: pip install -r requirements.txt
+      - run: pytest -q
+      - run: python shotqa.py media/crate_s*.mp4 --reference media/crate-reference.png --size 768x448 --fps 24 --junit junit.xml
+      - run: python evaluate.py media/*.mp4 | tee evaluation.json
+      - run: python evaluate.py media/*.mp4 --subtle | tee evaluation-subtle.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reports
+          path: |
+            evaluation*.json
+            junit.xml

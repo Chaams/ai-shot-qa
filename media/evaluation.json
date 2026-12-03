@@ -1,0 +1,33 @@
+{
+ "seed": 1,
+ "subtle": false,
+ "injected": 167,
+ "found": 167,
+ "by_defect": {
+  "frozen": "40/40",
+  "black": "40/40",
+  "flash": "40/40",
+  "jump": "40/40",
+  "color": "7/7"
+ },
+ "shots_with_another_check_also_failing": 21,
+ "findings_without_injection": {
+  "barrel-turn.mp4": [],
+  "crate-turn.mp4": [],
+  "barrel_s1.mp4": [],
+  "barrel_s2.mp4": [],
+  "barrel_s3.mp4": [],
+  "crate_s1.mp4": [],
+  "crate_s2.mp4": [
+   "color"
+  ],
+  "crate_s3.mp4": [],
+  "boom_s1.mp4": [
+   "color"
+  ],
+  "boom_s2.mp4": [
+   "color"
+  ]
+ },
+ "missed": []
+}
